@@ -2,6 +2,7 @@ const NAME_REGEX = /^[a-zA-ZñÑáéíóúÁÉÍÓÚ ]+$/;
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 const PHONE_REGEX = /^(6|7|9)\d{8}$/;
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+const PDF_MIME_TYPE = 'application/pdf';
 
 //Length validations according to the database schema
 
@@ -74,6 +75,10 @@ const validateExperience = (experience: any) => {
 const validateCV = (cv: any) => {
     if (typeof cv !== 'object' || !cv.filePath || typeof cv.filePath !== 'string' || !cv.fileType || typeof cv.fileType !== 'string') {
         throw new Error('Invalid CV data');
+    }
+
+    if (cv.fileType !== PDF_MIME_TYPE) {
+        throw new Error('Invalid CV file type, only PDF is allowed');
     }
 };
 

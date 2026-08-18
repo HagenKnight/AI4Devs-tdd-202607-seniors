@@ -5,6 +5,8 @@ import dotenv from 'dotenv';
 import candidateRoutes from './routes/candidateRoutes';
 import { uploadFile } from './application/services/fileUploadService';
 import cors from 'cors';
+import swaggerUi from 'swagger-ui-express';
+import { swaggerSpec } from './config/swagger';
 
 // Extender la interfaz Request para incluir prisma
 declare global {
@@ -24,6 +26,9 @@ export default app;
 // Middleware para parsear JSON. Asegúrate de que esto esté antes de tus rutas.
 app.use(express.json());
 
+// Documentación con Swagger
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
 // Middleware para adjuntar prisma al objeto de solicitud
 app.use((req, res, next) => {
   req.prisma = prisma;
@@ -39,6 +44,52 @@ app.use(cors({
 // Import and use candidateRoutes
 app.use('/candidates', candidateRoutes);
 
+/**
+ * @openapi
+ * /upload:
+ *   post:
+ *     tags:
+ *       - Archivo
+ *     summary: Cargar un documento (PDF o DOCX)
+ *     description: Carga un archivo PDF o DOCX asociado a un candidato. Límite máximo 10MB.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               file:
+ *                 type: string
+ *                 format: binary
+ *                 description: Archivo PDF o DOCX
+ *     responses:
+ *       200:
+ *         description: Archivo cargado correctamente
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 filePath:
+ *                   type: string
+ *                   example: "uploads/1692345678-resume.pdf"
+ *                 fileType:
+ *                   type: string
+ *                   example: "application/pdf"
+ *       400:
+ *         description: Tipo de archivo inválido o archivo rechazado
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 error:
+ *                   type: string
+ *                   example: "Invalid file type, only PDF and DOCX are allowed!"
+ *       500:
+ *         description: Error en la carga del archivo
+ */
 // Route for file uploads
 app.post('/upload', uploadFile);
 
